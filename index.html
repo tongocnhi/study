@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
@@ -153,6 +154,7 @@ textarea.form-input{resize:vertical;min-height:80px}
   .main-content{margin-left:0;padding:16px}.hamburger{display:flex}
   .grid-4,.grid-3,.grid-2{grid-template-columns:1fr}.page-title{font-size:20px}.pomodoro-timer{font-size:56px}
 }
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.muted{font-size:13px;color:var(--text-muted)}.stack{display:grid;gap:12px}.entry{padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card)}.entry h3{font-size:16px;margin-bottom:8px}.entry p{white-space:pre-wrap;line-height:1.6}.tag{display:inline-block;background:var(--gradient-soft);color:var(--primary);padding:5px 9px;border-radius:8px;font-size:12px;margin:3px}.question{margin:14px 0;padding:18px;border:1px solid var(--border);border-radius:12px}.question p{white-space:pre-wrap;line-height:1.6;margin:8px 0}.question label{display:block;margin:9px 0;cursor:pointer}.question input[type=radio],.question input[type=checkbox]{accent-color:var(--primary);margin-right:8px}.question .form-input{margin:6px 0}.answer-good{color:#059669}.answer-bad{color:#dc2626}.explain{background:var(--gradient-soft);border-radius:10px;padding:12px;white-space:pre-wrap;margin-top:8px}.sticky{position:sticky;top:0;z-index:10;background:var(--bg-card);padding:12px;border:1px solid var(--border);border-radius:12px}.timer-label{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--primary)}.modal{max-width:750px}button:disabled{opacity:.5;cursor:not-allowed}.music-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}.focus-grid{margin-top:18px}.main-content{min-width:0}.task-done{text-decoration:line-through;opacity:.6}.qopts{display:grid;gap:8px}.label-inline{display:flex;gap:8px;align-items:center}.setting-row{flex-wrap:wrap} .toast{max-width:90vw} .card{min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -166,9 +168,12 @@ textarea.form-input{resize:vertical;min-height:80px}
         <button class="nav-item" data-view="subjects"><span class="nav-icon">📖</span> Môn học</button>
         <button class="nav-item" data-view="flashcards"><span class="nav-icon">🎴</span> Thẻ ghi nhớ</button>
         <button class="nav-item" data-view="quiz"><span class="nav-icon">📝</span> Luyện đề</button>
+<button class="nav-item" data-view="bank"><span class="nav-icon">🗃️</span> Ngân hàng câu hỏi</button>
+<button class="nav-item" data-view="mistakes"><span class="nav-icon">🔁</span> Sổ tay lỗi sai</button>
+<button class="nav-item" data-view="planner"><span class="nav-icon">📅</span> Kế hoạch học</button>
         <button class="nav-item" data-view="notes"><span class="nav-icon">🗒️</span> Ghi chú</button>
         <button class="nav-item" data-view="pomodoro"><span class="nav-icon">⏱️</span> Pomodoro</button>
-        <button class="nav-item" data-view="ai"><span class="nav-icon">🤖</span> AI Assistant</button>
+        <button class="nav-item" data-view="ai"><span class="nav-icon">🤖</span> Trợ lý học tập</button>
         <button class="nav-item" data-view="stats"><span class="nav-icon">📊</span> Thống kê</button>
         <button class="nav-item" data-view="settings"><span class="nav-icon">⚙️</span> Cài đặt</button>
       </nav>
@@ -224,13 +229,16 @@ textarea.form-input{resize:vertical;min-height:80px}
       <!-- QUIZ -->
       <div class="view" id="view-quiz">
         <div class="section-header" style="margin-top:0">
-          <h3 class="section-title">Luyện đề trắc nghiệm</h3>
+          <h3 class="section-title">Luyện đề và thi thử</h3>
           <button class="btn btn-primary btn-sm" onclick="Quiz.openModal()">+ Tạo đề</button>
         </div>
         <div id="quizArea"></div>
       </div>
 
-      <!-- NOTES -->
+      <div class="view" id="view-bank"><div id="bankArea"></div></div>
+<div class="view" id="view-mistakes"><div id="mistakesArea"></div></div>
+<div class="view" id="view-planner"><div id="plannerArea"></div></div>
+<!-- NOTES -->
       <div class="view" id="view-notes">
         <div class="section-header" style="margin-top:0">
           <h3 class="section-title">Ghi chú</h3>
@@ -253,7 +261,12 @@ textarea.form-input{resize:vertical;min-height:80px}
             <button class="btn btn-secondary btn-sm" onclick="Pomodoro.setMode(15)">15 phút</button>
             <button class="btn btn-secondary btn-sm" onclick="Pomodoro.setMode(5)">5 phút</button>
           </div>
+          <div class="toolbar" style="justify-content:center"><input id="customMinutes" class="form-input" type="number" min="1" max="240" value="50" style="width:110px"><button class="btn btn-secondary btn-sm" onclick="Pomodoro.custom()">Đặt phút</button><button class="btn btn-secondary btn-sm" onclick="Pomodoro.stopwatch()">Bấm giờ</button><button class="btn btn-secondary btn-sm" onclick="Pomodoro.finish()">Kết thúc & lưu</button></div>
           <div style="margin-top:28px;font-size:13px;color:var(--text-muted)">Phiên hôm nay: <b id="pomodoroCount">0</b></div>
+        </div>
+        <div class="grid grid-2 focus-grid">
+          <div class="card"><h3>Nhạc YouTube</h3><p class="muted">Dán liên kết video hoặc playlist. Cần internet và video cho phép nhúng.</p><div class="toolbar"><input class="form-input" id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..."><button class="btn btn-primary btn-sm" onclick="Music.load()">Mở video</button><button class="btn btn-secondary btn-sm" onclick="Music.stop()">Dừng</button></div><div id="youtubePlayer"></div></div>
+          <div class="card"><h3>Âm thanh tập trung</h3><p class="muted">Tiếng ồn được tạo trực tiếp, không cần tải file nhạc.</p><div class="toolbar"><select id="noiseType" class="form-input"><option value="white">White noise</option><option value="pink">Pink noise</option><option value="brown">Brown noise</option></select><button class="btn btn-primary btn-sm" onclick="Music.noise()">Phát</button><button class="btn btn-secondary btn-sm" onclick="Music.stopNoise()">Tắt</button></div><label class="muted">Âm lượng <input type="range" id="noiseVolume" min="0" max="0.3" step="0.01" value="0.07" oninput="Music.volume()"></label></div>
         </div>
       </div>
 
@@ -262,7 +275,7 @@ textarea.form-input{resize:vertical;min-height:80px}
         <div class="card chat-container">
           <div class="chat-messages" id="chatMessages"></div>
           <div class="chat-input-row">
-            <input type="text" id="chatInput" class="form-input" placeholder="Hỏi AI bất cứ điều gì về học tập..." onkeypress="if(event.key==='Enter') AI.send()">
+            <input type="text" id="chatInput" class="form-input" placeholder="Nhập chủ đề cần học..." onkeypress="if(event.key==='Enter') AI.send()">
             <button class="btn btn-primary" style="width:auto" onclick="AI.send()">Gửi</button>
           </div>
         </div>
@@ -296,6 +309,7 @@ textarea.form-input{resize:vertical;min-height:80px}
               <option value="Georgia,serif">Georgia</option>
             </select>
           </div>
+          <div class="setting-row"><div><div class="setting-label">Sao lưu dữ liệu</div><div class="setting-desc">Tải JSON hoặc nhập lại bản sao lưu</div></div><div class="toolbar"><button class="btn btn-secondary btn-sm" onclick="App.export()">Xuất JSON</button><button class="btn btn-secondary btn-sm" onclick="document.getElementById('backupInput').click()">Nhập JSON</button><input type="file" id="backupInput" accept=".json,application/json" hidden onchange="App.import(this)"></div></div>
           <div class="setting-row">
             <div><div class="setting-label">Xóa dữ liệu</div><div class="setting-desc">Xóa toàn bộ dữ liệu học tập</div></div>
             <button class="btn btn-danger btn-sm" onclick="App.clearData()">Xóa</button>
@@ -312,153 +326,132 @@ textarea.form-input{resize:vertical;min-height:80px}
 </div>
 
 <script>
-/* ============ STORAGE ============ */
-const DB = {
-  get(k, d){ try{ const v=localStorage.getItem('sh_'+k); return v?JSON.parse(v):d; }catch(e){ return d; } },
-  set(k, v){ localStorage.setItem('sh_'+k, JSON.stringify(v)); }
+'use strict';
+const $=id=>document.getElementById(id), uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), clone=x=>JSON.parse(JSON.stringify(x)), dateKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'), fmtDate=x=>new Date(x).toLocaleString('vi-VN'), val=id=>$(id).value.trim(), lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean), secFmt=s=>[Math.floor(Math.max(0,s)/60),Math.max(0,s)%60].map(x=>String(x).padStart(2,'0')).join(':');
+const key='studyhub_v2'; let storageWarn=false;
+function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.append(el);setTimeout(()=>el.remove(),3200)}
+function openModal(html){$('modalBox').innerHTML=html;$('modalOverlay').classList.add('active')}
+function closeModal(){$('modalOverlay').classList.remove('active');$('modalBox').innerHTML=''}
+function toggleSidebar(){$('sidebar').classList.toggle('open')}
+function modal(title,html,action=''){openModal('<div class="modal-header"><h3>'+esc(title)+'</h3><button class="btn btn-secondary btn-sm" onclick="closeModal()">✕</button></div>'+html+action)}
+const field=(label,id,v='',type='text')=>'<div class="form-group"><label for="'+id+'">'+esc(label)+'</label><input class="form-input" id="'+id+'" type="'+type+'" value="'+esc(v)+'"></div>';
+const area=(label,id,v='',hint='')=>'<div class="form-group"><label for="'+id+'">'+esc(label)+'</label><textarea class="form-input" id="'+id+'" placeholder="'+esc(hint)+'">'+esc(v)+'</textarea></div>';
+const options=(list,sel)=>list.map(x=>'<option value="'+esc(x)+'" '+(x===sel?'selected':'')+'>'+esc(x)+'</option>').join('');
+const select=(label,id,list,sel='')=>'<div class="form-group"><label for="'+id+'">'+esc(label)+'</label><select class="form-input" id="'+id+'">'+options(list,sel)+'</select></div>';
+const btn=(label,action,primary=false)=>'<button class="btn '+(primary?'btn-primary':'btn-secondary')+' btn-sm" onclick="'+action+'">'+esc(label)+'</button>';
+const empty=msg=>'<div class="empty-state"><div class="icon">📚</div><p>'+esc(msg)+'</p></div>';
+const types={mc:'Trắc nghiệm',tf:'Đúng / sai',short:'Trả lời ngắn'};
+const exams=['CKI','CKII','THPTQG','ĐGNL','Tự do'];
+const defaults=()=>({subjects:[],flashcards:[],quizzes:[],notes:[],sessions:[],bank:[],history:[],tasks:[],attempt:null,focus:null,theme:'light',primary:'#6366f1',font:"'Be Vietnam Pro',sans-serif"});
+const App={state:defaults(),view:'dashboard',
+ load(){try{const raw=localStorage.getItem(key);if(raw)this.state={...defaults(),...JSON.parse(raw)};else for(const k of ['subjects','flashcards','quizzes','notes','sessions']){const old=localStorage.getItem('sh_'+k);if(old){const p=JSON.parse(old);if(Array.isArray(p))this.state[k]=p}}}catch(e){toast('Không đọc được dữ liệu đã lưu.')}this.applyTheme()},
+ save(){try{localStorage.setItem(key,JSON.stringify(this.state));return true}catch(e){if(!storageWarn){storageWarn=true;toast('Không thể lưu trên trình duyệt. Hãy xuất bản sao lưu JSON.')}return false}},
+ applyTheme(){document.documentElement.dataset.theme=this.state.theme;document.documentElement.style.setProperty('--primary',this.state.primary);document.documentElement.style.setProperty('--gradient','linear-gradient(135deg,'+this.state.primary+',#8b5cf6)');document.documentElement.style.setProperty('--font',this.state.font);$('fontSelect').value=this.state.font},
+ toggleTheme(){this.state.theme=this.state.theme==='light'?'dark':'light';this.applyTheme();this.save()},
+ setPrimary(c){this.state.primary=c;this.applyTheme();this.save();this.renderColors()},
+ setFont(f){this.state.font=f;this.applyTheme();this.save()},
+ renderColors(){$('colorSwatches').innerHTML=['#6366f1','#8b5cf6','#ec4899','#10b981','#f59e0b','#ef4444','#06b6d4','#3b82f6'].map(c=>'<button aria-label="'+c+'" class="color-swatch '+(c===this.state.primary?'active':'')+'" style="background:'+c+'" onclick="App.setPrimary(\''+c+'\')"></button>').join('')},
+ navigate(view){this.view=view;document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===view));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));$('pageTitle').textContent=document.querySelector('[data-view="'+view+'"]').textContent.trim();$('pageSubtitle').textContent='Không gian học tập của bạn';$('sidebar').classList.remove('open');this.refresh();window.scrollTo(0,0)},
+ refresh(){const render={dashboard:()=>Dashboard.render(),subjects:()=>Subjects.render(),flashcards:()=>Flashcards.render(),quiz:()=>Quiz.render(),bank:()=>Bank.render(),notes:()=>Notes.render(),mistakes:()=>Quiz.mistakes(),planner:()=>Planner.render(),stats:()=>Stats.render(),settings:()=>this.renderColors(),pomodoro:()=>Pomodoro.render()};render[this.view]?.()},
+ export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(this.state,null,2)],{type:'application/json'}));a.download='StudyHub-backup-'+dateKey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},
+ async import(input){try{const x=JSON.parse(await input.files[0].text());const arr=['subjects','flashcards','quizzes','notes','sessions','bank','history','tasks'];if(!x||arr.some(k=>!Array.isArray(x[k]))||x.bank.some(q=>!validQ(q))||x.quizzes.some(e=>!e.id||!e.title||!Array.isArray(e.questions)||e.questions.some(q=>!validQ(q)))||x.history.some(h=>!h.exam||!Array.isArray(h.exam.questions)||h.exam.questions.some(q=>!validQ(q))||!Array.isArray(h.results)||h.results.length!==h.exam.questions.length)||arr.some(k=>x[k].some(o=>!o||typeof o!=='object'))||['subjects','flashcards','quizzes','notes','bank','history','tasks'].some(k=>x[k].some(o=>typeof o.id!=='string'||!/^[a-z0-9_-]+$/i.test(o.id))))throw Error('File không đúng định dạng StudyHub');if(!confirm('Thay thế dữ liệu hiện tại bằng bản sao lưu?'))return;this.state={...defaults(),...x,attempt:null,focus:null};Pomodoro.restore();this.applyTheme();this.save();this.refresh();toast('Đã nhập dữ liệu')}catch(e){toast('Không thể nhập: '+e.message)}finally{input.value=''}},
+ clearData(){if(!confirm('Xóa toàn bộ dữ liệu học tập? Không thể hoàn tác.'))return;this.state=defaults();Pomodoro.restore();this.applyTheme();this.save();this.refresh();toast('Đã xóa dữ liệu')},
+ init(){this.load();document.querySelectorAll('.nav-item').forEach(n=>n.onclick=()=>this.navigate(n.dataset.view));this.refresh();Pomodoro.init();AI.init();Quiz.tick();setInterval(()=>Quiz.tick(),1000)}
 };
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-
-function toast(msg){
-  const t = document.createElement('div');
-  t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t);
-  setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity .3s'; }, 2200);
-  setTimeout(() => t.remove(), 2600);
-}
-function openModal(html){
-  document.getElementById('modalBox').innerHTML = html;
-  document.getElementById('modalOverlay').classList.add('active');
-}
-function closeModal(){
-  document.getElementById('modalOverlay').classList.remove('active');
-}
-function toggleSidebar(){
-  document.getElementById('sidebar').classList.toggle('open');
-}
-
-/* ============ APP ============ */
-const App = {
-  state: { subjects: [], flashcards: [], quizzes: [], notes: [], sessions: [], theme: 'light', primary: '#6366f1', font: "'Be Vietnam Pro',sans-serif" },
-  load(){
-    this.state.subjects = DB.get('subjects', []);
-    this.state.flashcards = DB.get('flashcards', []);
-    this.state.quizzes = DB.get('quizzes', []);
-    this.state.notes = DB.get('notes', []);
-    this.state.sessions = DB.get('sessions', []);
-    this.state.theme = DB.get('theme', 'light');
-    this.state.primary = DB.get('primary', '#6366f1');
-    this.state.font = DB.get('font', "'Be Vietnam Pro',sans-serif");
-    document.documentElement.setAttribute('data-theme', this.state.theme);
-    document.documentElement.style.setProperty('--primary', this.state.primary);
-    document.documentElement.style.setProperty('--font', this.state.font);
-    // gradient theo màu chủ đạo
-    const dark = this.shade(this.state.primary, -15);
-    const light = this.shade(this.state.primary, 30);
-    document.documentElement.style.setProperty('--gradient', `linear-gradient(135deg, ${this.state.primary} 0%, ${dark} 50%, ${light} 100%)`);
-  },
-  save(){
-    DB.set('subjects', this.state.subjects);
-    DB.set('flashcards', this.state.flashcards);
-    DB.set('quizzes', this.state.quizzes);
-    DB.set('notes', this.state.notes);
-    DB.set('sessions', this.state.sessions);
-    DB.set('theme', this.state.theme);
-    DB.set('primary', this.state.primary);
-    DB.set('font', this.state.font);
-  },
-  shade(hex, p){
-    hex = hex.replace('#','');
-    let r=parseInt(hex.substr(0,2),16), g=parseInt(hex.substr(2,2),16), b=parseInt(hex.substr(4,2),16);
-    r=Math.max(0,Math.min(255,r+p)); g=Math.max(0,Math.min(255,g+p)); b=Math.max(0,Math.min(255,b+p));
-    return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
-  },
-  toggleTheme(){
-    this.state.theme = this.state.theme === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', this.state.theme);
-    this.save();
-  },
-  setPrimary(color){
-    this.state.primary = color;
-    document.documentElement.style.setProperty('--primary', color);
-    const dark = this.shade(color, -15), light = this.shade(color, 30);
-    document.documentElement.style.setProperty('--gradient', `linear-gradient(135deg, ${color} 0%, ${dark} 50%, ${light} 100%)`);
-    this.save();
-    this.renderColorSwatches();
-  },
-  setFont(f){
-    this.state.font = f;
-    document.documentElement.style.setProperty('--font', f);
-    this.save();
-  },
-  clearData(){
-    if(confirm('Xóa toàn bộ dữ liệu? Không thể hoàn tác!')){
-      ['subjects','flashcards','quizzes','notes','sessions'].forEach(k => localStorage.removeItem('sh_'+k));
-      this.state.subjects=[]; this.state.flashcards=[]; this.state.quizzes=[]; this.state.notes=[]; this.state.sessions=[];
-      this.refreshAll();
-      toast('Đã xóa dữ liệu');
-    }
-  },
-  renderColorSwatches(){
-    const colors = ['#6366f1','#8b5cf6','#ec4899','#10b981','#f59e0b','#ef4444','#06b6d4','#3b82f6'];
-    const el = document.getElementById('colorSwatches');
-    if(!el) return;
-    el.innerHTML = colors.map(c => `<div class="color-swatch ${c===this.state.primary?'active':''}" style="background:${c}" onclick="App.setPrimary('${c}')"></div>`).join('');
-  },
-  navigate(view){
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view===view));
-    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id==='view-'+view));
-    const titles = {
-      dashboard: ['Tổng quan','Chào mừng trở lại!'],
-      subjects: ['Môn học','Quản lý các môn bạn học'],
-      flashcards: ['Thẻ ghi nhớ','Ôn luyện bằng flashcards'],
-      quiz: ['Luyện đề','Trắc nghiệm & chấm điểm'],
-      notes: ['Ghi chú','Ghi lại kiến thức quan trọng'],
-      pomodoro: ['Pomodoro','Tập trung làm việc hiệu quả'],
-      ai: ['AI Assistant','Trợ lý học tập thông minh'],
-      stats: ['Thống kê','Xem tiến độ học tập'],
-      settings: ['Cài đặt','Tùy chỉnh giao diện']
-    };
-    document.getElementById('pageTitle').textContent = titles[view][0];
-    document.getElementById('pageSubtitle').textContent = titles[view][1];
-    document.getElementById('sidebar').classList.remove('open');
-    this.refreshAll();
-  },
-  refreshAll(){
-    Dashboard.render();
-    Subjects.render();
-    Flashcards.render();
-    Quiz.render();
-    Notes.render();
-    Stats.render();
-    this.renderColorSwatches();
-  },
-  init(){
-    this.load();
-    document.querySelectorAll('.nav-item').forEach(n => {
-      n.addEventListener('click', () => this.navigate(n.dataset.view));
-    });
-    document.getElementById('fontSelect').value = this.state.font;
-    this.refreshAll();
-    Pomodoro.init();
-    AI.init();
-  }
+const subjectList=()=>[...new Set(['Toán','Ngữ văn','Tiếng Anh','Vật lý','Hóa học','Sinh học','Lịch sử','Địa lý','GDKT&PL','Tin học','Khác',...App.state.subjects.map(s=>s.name)])];
+function removeItem(k,id){if(confirm('Xóa mục này?')){App.state[k]=App.state[k].filter(x=>x.id!==id);App.save();App.refresh()}}
+const Subjects={render(){$('subjectsList').innerHTML=App.state.subjects.map(s=>'<div class="card"><h3>'+esc(s.name)+'</h3><p class="muted">'+esc(s.desc||'')+'</p><div class="toolbar">'+btn('Sửa',"Subjects.openModal('"+s.id+"')")+btn('Xóa',"removeItem('subjects','"+s.id+"')")+'</div></div>').join('')||empty('Chưa có môn học.')},
+ openModal(id){const s=App.state.subjects.find(x=>x.id===id)||{};modal(id?'Sửa môn học':'Thêm môn học',field('Tên môn','sname',s.name)+area('Mục tiêu / mô tả','sdesc',s.desc),btn('Lưu',"Subjects.save('"+(id||'')+"')",true))},
+ save(id){const name=val('sname');if(!name)return toast('Nhập tên môn học');let data={id:id||uid(),name,desc:val('sdesc')};App.state.subjects=App.state.subjects.filter(x=>x.id!==id).concat(data);App.save();closeModal();this.render()}
 };
+const Flashcards={render(){$('flashcardsList').innerHTML=App.state.flashcards.map(f=>'<div><div tabindex="0" role="button" class="flashcard" onclick="this.classList.toggle(\'flipped\')" onkeydown="if(event.key===\'Enter\')this.click()"><div class="flashcard-inner"><div class="flashcard-face flashcard-front"><div class="flashcard-content">'+esc(f.front)+'</div><div class="flashcard-hint">Bấm để lật • '+esc(f.subject)+'</div></div><div class="flashcard-face flashcard-back"><div class="flashcard-content">'+esc(f.back)+'</div><div class="flashcard-hint">Ôn lại: '+esc(f.due||'hôm nay')+'</div></div></div></div><div class="toolbar">'+btn('Khó',"Flashcards.rate('"+f.id+"',1)")+btn('Nhớ',"Flashcards.rate('"+f.id+"',3)")+btn('Thành thạo',"Flashcards.rate('"+f.id+"',7)")+btn('Sửa',"Flashcards.openModal('"+f.id+"')")+btn('Xóa',"removeItem('flashcards','"+f.id+"')")+'</div></div>').join('')||empty('Tạo thẻ đầu tiên để ôn tập.')},
+ openModal(id,front='',back=''){const f=App.state.flashcards.find(x=>x.id===id)||{front,back};modal('Thẻ ghi nhớ',select('Môn học','fsub',subjectList(),f.subject)+area('Mặt trước','ffront',f.front)+area('Mặt sau','fback',f.back),btn('Lưu',"Flashcards.save('"+(id||'')+"')",true))},
+ save(id){if(!val('ffront')||!val('fback'))return toast('Nhập cả hai mặt');App.state.flashcards=App.state.flashcards.filter(f=>f.id!==id).concat({id:id||uid(),subject:val('fsub'),front:val('ffront'),back:val('fback'),due:dateKey()});App.save();closeModal();App.refresh()},
+ rate(id,days){const f=App.state.flashcards.find(x=>x.id===id);const d=new Date();d.setDate(d.getDate()+days);f.due=dateKey(d);App.save();this.render();toast('Đã lên lịch ôn lại')}
+};
+const Notes={render(){$('notesList').innerHTML=App.state.notes.map(n=>'<article class="note-item"><h3 class="note-title">'+esc(n.title)+'</h3><p class="note-content">'+esc(n.content)+'</p><div class="toolbar"><span class="tag">'+esc(n.subject)+'</span>'+btn('Sửa',"Notes.openModal('"+n.id+"')")+btn('Xóa',"removeItem('notes','"+n.id+"')")+btn('Tạo flashcard',"Notes.toCard('"+n.id+"')")+'</div></article>').join('')||empty('Chưa có ghi chú.')},
+ openModal(id){const n=App.state.notes.find(x=>x.id===id)||{};modal('Ghi chú',field('Tiêu đề','ntitle',n.title)+select('Môn','nsub',subjectList(),n.subject)+area('Nội dung','ncontent',n.content),btn('Lưu',"Notes.save('"+(id||'')+"')",true))},
+ save(id){if(!val('ntitle')||!val('ncontent'))return toast('Nhập tiêu đề và nội dung');App.state.notes=App.state.notes.filter(n=>n.id!==id).concat({id:id||uid(),title:val('ntitle'),subject:val('nsub'),content:val('ncontent')});App.save();closeModal();this.render()},
+ toCard(id){const n=App.state.notes.find(x=>x.id===id);Flashcards.openModal(null,n.title,n.content)}
+};
+function validQ(q){return q&&typeof q.id==='string'&&/^[a-z0-9_-]+$/i.test(q.id)&&typeof q.text==='string'&&q.text.trim()&&typeof q.explanation==='string'&&q.explanation.trim()&&Number.isFinite(q.points)&&q.points>0&&((q.type==='mc'&&Array.isArray(q.options)&&q.options.length>=2&&q.options.every(x=>typeof x==='string'&&x.trim())&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length)||(q.type==='tf'&&Array.isArray(q.options)&&q.options.length>0&&Array.isArray(q.answer)&&q.answer.length===q.options.length&&q.answer.every(x=>typeof x==='boolean')&&q.options.every(x=>typeof x==='string'&&x.trim()))||(q.type==='short'&&Array.isArray(q.answer)&&q.answer.length&&q.answer.every(x=>typeof x==='string'&&x.trim())&&Number.isFinite(q.tolerance)&&q.tolerance>=0))}
+function makeSamples(){return [
+{id:uid(),type:'mc',subject:'Toán',topic:'Đạo hàm',difficulty:'Thông hiểu',text:'Hàm số f(x) = x³ − 3x có đạo hàm là?',options:['3x² − 3','x² − 3','3x − 3','3x²'],answer:0,points:1,explanation:'Áp dụng (xⁿ)′ = nxⁿ⁻¹. (x³)′ = 3x² và (−3x)′ = −3. Vì vậy f′(x) = 3x² − 3. B thiếu hệ số 3; C sai số mũ; D bỏ qua đạo hàm của −3x.'},
+{id:uid(),type:'tf',subject:'Toán',topic:'Hàm số',difficulty:'Vận dụng',text:'Cho f(x) = x² − 4x + 3. Xét các mệnh đề:',options:['f(0) = 3','f(2) = −1','Đồ thị có đỉnh I(2; 1)','Phương trình f(x) = 0 có hai nghiệm 1 và 3'],answer:[true,true,false,true],points:1,explanation:'a. Đúng: thay x = 0 được 3.\nb. Đúng: 4 − 8 + 3 = −1.\nc. Sai: f(x) = (x − 2)² − 1 nên đỉnh là I(2; −1).\nd. Đúng: f(x) = (x − 1)(x − 3).'},
+{id:uid(),type:'short',subject:'Toán',topic:'Xác suất',difficulty:'Thông hiểu',text:'Gieo một xúc xắc cân đối 6 mặt. Xác suất xuất hiện mặt có số chấm lớn hơn 4 là bao nhiêu? (Nhập phân số hoặc số thập phân.)',options:[],answer:['1/3','0.333333'],tolerance:0.000001,points:1,explanation:'Có 6 kết quả đồng khả năng và 2 kết quả thuận lợi là 5, 6. Xác suất = 2/6 = 1/3.'}
+]}
+const Bank={query:'',render(){const q=this.query.toLowerCase();const list=App.state.bank.filter(x=>[x.text,x.subject,x.topic,x.difficulty,types[x.type]].join(' ').toLowerCase().includes(q));$('bankArea').innerHTML='<div class="toolbar">'+btn('+ Thêm câu hỏi','Bank.openModal()',true)+btn('Nhập câu mẫu','Bank.samples()')+btn('Nhập JSON câu hỏi','Bank.importModal()')+'</div><input class="form-input" id="bankSearch" placeholder="Tìm theo câu hỏi, môn, chuyên đề..." value="'+esc(this.query)+'" oninput="Bank.search(this)"><div id="bankList" class="stack" style="margin-top:14px">'+this.listHTML(list)+'</div>'},
+ listHTML(list){return list.map(q=>'<div class="entry"><span class="tag">'+esc(q.subject)+'</span><span class="tag">'+types[q.type]+'</span><span class="tag">'+esc(q.difficulty)+'</span><h3>'+esc(q.text)+'</h3><p class="muted">'+esc(q.topic)+' • '+q.points+' điểm</p><details><summary>Đáp án và giải thích</summary><p>'+esc(Quiz.answerText(q,q.answer))+'</p><div class="explain">'+esc(q.explanation)+'</div></details><div class="toolbar">'+btn('Sửa',"Bank.openModal('"+q.id+"')")+btn('Xóa',"removeItem('bank','"+q.id+"')")+'</div></div>').join('')||empty('Không có câu hỏi phù hợp.')},
+ search(el){this.query=el.value;const q=this.query.toLowerCase();$('bankList').innerHTML=this.listHTML(App.state.bank.filter(x=>[x.text,x.subject,x.topic,x.difficulty,types[x.type]].join(' ').toLowerCase().includes(q)))},
+ samples(){if(App.state.bank.some(q=>q.text=== 'Hàm số f(x) = x³ − 3x có đạo hàm là?'))return toast('Đã có câu mẫu');App.state.bank.push(...makeSamples());App.save();App.refresh();toast('Đã thêm 3 câu mẫu')},
+ openModal(id){const q=App.state.bank.find(x=>x.id===id)||{type:'mc',points:1};this.editId=id||'';this.editQ=q;modal(id?'Sửa câu hỏi':'Tạo câu hỏi',select('Dạng câu','qtype',Object.keys(types),q.type)+select('Môn học','qsubject',subjectList(),q.subject)+field('Chuyên đề','qtopic',q.topic)+select('Mức độ','qdiff',['Nhận biết','Thông hiểu','Vận dụng','Vận dụng cao'],q.difficulty)+area('Nội dung câu hỏi','qtext',q.text)+field('Điểm','qpoints',q.points,'number')+'<div id="qfields"></div>'+area('Lời giải chi tiết (bắt buộc)','qexplain',q.explanation),btn('Lưu câu hỏi','Bank.save()',true));$('qtype').innerHTML=Object.entries(types).map(([k,v])=>'<option value="'+k+'" '+(k===q.type?'selected':'')+'>'+v+'</option>').join('');$('qtype').onchange=()=>this.fields();this.fields(q)},
+ fields(q={}){const type=val('qtype');$('qfields').innerHTML=type==='mc'?area('Các lựa chọn (mỗi dòng một đáp án)','qoptions',(q.options||[]).join('\n'),'A không cần ghi ký hiệu, mỗi dòng một phương án')+field('Số thứ tự đáp án đúng (1, 2, 3...)','qanswer',Number.isInteger(q.answer)?q.answer+1:1,'number'):type==='tf'?area('Các mệnh đề (mỗi dòng một mệnh đề)','qoptions',(q.options||[]).join('\n'))+area('Đáp án theo thứ tự (D hoặc S, mỗi dòng một đáp án)','qanswer',Array.isArray(q.answer)?q.answer.map(x=>x?'D':'S').join('\n'):'','D\nS\nD\nS'):area('Đáp án chấp nhận (mỗi dòng một đáp án)','qanswer',Array.isArray(q.answer)?q.answer.join('\n'):'')+field('Sai số tuyệt đối (chỉ áp dụng đáp án số)','qtolerance',q.tolerance||0,'number')},
+ save(){const type=val('qtype');const q={id:this.editId||uid(),type,subject:val('qsubject'),topic:val('qtopic'),difficulty:val('qdiff'),text:val('qtext'),points:Number(val('qpoints')),explanation:val('qexplain'),options:type==='short'?[]:lines(val('qoptions')),answer:null};if(type==='mc')q.answer=Number(val('qanswer'))-1;else if(type==='tf'){const a=lines(val('qanswer')).map(x=>x.toUpperCase());if(a.some(x=>!['D','S','Đ'].includes(x)))return toast('Chỉ dùng D (đúng) hoặc S (sai)');q.answer=a.map(x=>x!=='S')}else{q.answer=lines(val('qanswer'));q.tolerance=Number(val('qtolerance'))}if(!validQ(q))return toast('Kiểm tra nội dung, điểm, đáp án và lời giải.');App.state.bank=App.state.bank.filter(x=>x.id!==q.id).concat(q);App.save();closeModal();App.refresh();toast('Đã lưu câu hỏi')},
+ importModal(){modal('Nhập câu hỏi JSON','<p class="muted">Dán mảng JSON đúng cấu trúc. Có thể dùng mẫu dưới đây để yêu cầu AI tạo câu hỏi.</p>'+area('JSON','qjson',JSON.stringify(makeSamples(),null,2)),btn('Nhập vào ngân hàng','Bank.importJSON()',true))},
+ importJSON(){try{let qs=JSON.parse(val('qjson'));if(!Array.isArray(qs)||!qs.length)throw Error('Cần một mảng câu hỏi');qs=qs.map(q=>({...q,id:uid()}));if(qs.some(q=>!validQ(q)))throw Error('Có câu hỏi thiếu hoặc sai cấu trúc');App.state.bank.push(...qs);App.save();closeModal();App.refresh();toast('Đã nhập '+qs.length+' câu hỏi')}catch(e){toast(e.message)}}
+};
+const Quiz={
+ openModal(id){if(App.state.attempt)return toast('Hãy nộp bài đang làm trước');const e=App.state.quizzes.find(x=>x.id===id)||{};if(!App.state.bank.length){App.navigate('bank');return toast('Hãy thêm câu hỏi vào ngân hàng trước')}this.editId=id||'';modal(id?'Sửa đề thi':'Tạo đề thi',field('Tên đề','etitle',e.title)+select('Kỳ thi','ekind',exams,e.kind)+select('Môn','esub',subjectList(),e.subject)+field('Thời gian (phút)','etime',e.minutes||45,'number')+field('Tổng điểm quy đổi','emax',e.max||10,'number')+select('Chấm đúng/sai','etf',['Theo tỷ lệ mệnh đề','Đúng hết mới có điểm','THPT: 4 mệnh đề (0; 0,1; 0,25; 0,5; 1)'],e.tfRule)+ '<p class="muted">Chọn câu từ ngân hàng (có thể kết hợp các dạng). Đề lưu bản sao câu hỏi.</p><div class="toolbar">'+btn('Chọn tất cả','Quiz.selectAll(true)')+btn('Bỏ chọn','Quiz.selectAll(false)')+'</div><div class="stack">'+App.state.bank.map(q=>'<label class="entry label-inline"><input type="checkbox" name="examQ" value="'+q.id+'" '+(e.questions?.some(x=>x.id===q.id)?'checked':'')+'> <span>'+esc(q.text)+' <span class="tag">'+types[q.type]+'</span> '+esc(q.subject)+'</span></label>').join('')+'</div><div class="toolbar">'+btn('Lưu đề','Quiz.save()',true)+'</div>')},
+ selectAll(v){document.querySelectorAll('[name=examQ]').forEach(x=>x.checked=v)},
+ save(){const title=val('etitle'),minutes=Number(val('etime')),max=Number(val('emax')),ids=[...document.querySelectorAll('[name=examQ]:checked')].map(x=>x.value);if(!title||!Number.isInteger(minutes)||minutes<1||minutes>600||!Number.isFinite(max)||max<=0||!ids.length)return toast('Nhập tên, thời gian, điểm và chọn câu hỏi');const questions=clone(App.state.bank.filter(x=>ids.includes(x.id)));if(val('etf').startsWith('THPT')&&questions.some(q=>q.type==='tf'&&q.options.length!==4))return toast('Quy tắc THPT này yêu cầu đúng 4 mệnh đề mỗi câu đúng/sai');const e={id:this.editId||uid(),title,minutes,max,subject:val('esub'),kind:val('ekind'),tfRule:val('etf'),questions};App.state.quizzes=App.state.quizzes.filter(x=>x.id!==e.id).concat(e);App.save();closeModal();this.render();toast('Đã lưu đề thi')},
+ sample(){const qs=makeSamples();App.state.bank.push(...qs);App.state.quizzes.push({id:uid(),title:'Đề mẫu Toán – 3 dạng câu',minutes:15,max:10,subject:'Toán',kind:'THPTQG',tfRule:'THPT: 4 mệnh đề (0; 0,1; 0,25; 0,5; 1)',questions:clone(qs)});App.save();this.render()},
+ render(){if(App.state.attempt)return this.renderAttempt();$('quizArea').innerHTML='<div class="toolbar">'+btn('Tạo đề mẫu','Quiz.sample()')+btn('Ngân hàng câu hỏi',"App.navigate('bank')")+'</div><div class="stack">'+(App.state.quizzes.filter(e=>Array.isArray(e.questions)).map(e=>'<div class="entry"><h3>'+esc(e.title)+'</h3><span class="tag">'+esc(e.kind)+'</span><span class="tag">'+esc(e.subject)+'</span><span class="tag">'+e.questions.length+' câu • '+e.minutes+' phút</span><div class="toolbar">'+btn('Thi thử',"Quiz.start('"+e.id+"',false)",true)+btn('Luyện tập',"Quiz.start('"+e.id+"',true)")+btn('Sửa',"Quiz.openModal('"+e.id+"')")+btn('Xóa',"removeItem('quizzes','"+e.id+"')")+'</div></div>').join('')||empty('Chưa có đề. Tạo đề mẫu để thử ngay.'))+'</div><div class="section-header"><h3>Lịch sử bài thi</h3></div><div class="stack">'+(App.state.history.slice().reverse().map(h=>'<div class="entry"><h3>'+esc(h.exam.title)+'</h3><p class="muted">'+fmtDate(h.date)+' • '+h.score.toFixed(2)+' / '+h.exam.max+' điểm</p><div class="toolbar">'+btn('Xem bài và lời giải',"Quiz.review('"+h.id+"')")+btn('Làm lại',"Quiz.retry('"+h.id+"')")+'</div></div>').join('')||empty('Chưa có bài đã nộp.'))+'</div>'},
+ start(id,practice){let e=App.state.quizzes.find(x=>x.id===id);if(e)this.begin(e,practice)},
+ begin(e,practice){if(App.state.attempt)return toast('Đang có bài thi chưa nộp');App.state.attempt={exam:clone(e),practice,started:Date.now(),deadline:Date.now()+e.minutes*60000,answers:{},checked:{},marked:{}};App.save();App.navigate('quiz')},
+ retry(id){const h=App.state.history.find(x=>x.id===id);this.begin(h.exam,false)},
+ renderAttempt(){const a=App.state.attempt,e=a.exam;$('quizArea').innerHTML='<div class="sticky"><h3>'+esc(e.title)+'</h3><div class="toolbar"><span class="timer-label" id="examTimer"></span><span class="muted" id="examProgress"></span>'+btn('Nộp bài','Quiz.submit(false)',true)+'</div><div class="toolbar" id="examNav"></div></div>'+e.questions.map((q,i)=>this.question(q,i,a)).join('');this.updateProgress();this.tick()},
+ question(q,i,a){const ans=a.answers[i];let html='<div class="question" id="question-'+i+'"><span class="tag">'+types[q.type]+'</span><span class="tag">'+q.points+' điểm</span><h3>Câu '+(i+1)+'</h3><p>'+esc(q.text)+'</p>';if(q.type==='mc')html+=q.options.map((x,j)=>'<label><input type="radio" name="q'+i+'" '+(ans===j?'checked':'')+' onchange="Quiz.answer('+i+','+j+')">'+String.fromCharCode(65+j)+'. '+esc(x)+'</label>').join('');else if(q.type==='tf')html+=q.options.map((x,j)=>'<p>'+String.fromCharCode(97+j)+'. '+esc(x)+'</p><div class="toolbar"><label><input type="radio" name="q'+i+'_'+j+'" '+(ans?.[j]===true?'checked':'')+' onchange="Quiz.tf('+i+','+j+',true)">Đúng</label><label><input type="radio" name="q'+i+'_'+j+'" '+(ans?.[j]===false?'checked':'')+' onchange="Quiz.tf('+i+','+j+',false)">Sai</label></div>').join('');else html+='<input class="form-input" placeholder="Nhập đáp án" value="'+esc(ans??'')+'" oninput="Quiz.answer('+i+',this.value)">';html+='<div class="toolbar">'+btn(a.marked[i]?'Bỏ đánh dấu':'Đánh dấu xem lại','Quiz.mark('+i+')')+(a.practice?btn('Kiểm tra đáp án','Quiz.check('+i+')',true):'')+'</div><div id="feedback-'+i+'">'+(a.practice&&a.checked[i]?this.feedback(q,ans,eRule(a.exam)):'')+'</div></div>';return html},
+ answer(i,v){const a=App.state.attempt;if(!a)return;a.answers[i]=v;a.checked[i]=false;if($('feedback-'+i))$('feedback-'+i).innerHTML='';App.save();this.updateProgress()},
+ tf(i,j,v){const a=App.state.attempt;const ans=Array.isArray(a.answers[i])?a.answers[i]:Array(a.exam.questions[i].options.length).fill(null);ans[j]=v;this.answer(i,ans)},
+ mark(i){const a=App.state.attempt;a.marked[i]=!a.marked[i];App.save();const b=$('question-'+i).querySelector('button[onclick="Quiz.mark('+i+')"]');if(b)b.textContent=a.marked[i]?'Bỏ đánh dấu':'Đánh dấu xem lại';this.updateProgress()},
+ answered(q,a){return q.type==='tf'?Array.isArray(a)&&q.options.every((_,i)=>typeof a[i]==='boolean'):q.type==='mc'?Number.isInteger(a):typeof a==='string'&&!!a.trim()},
+ updateProgress(){const a=App.state.attempt;if(!a||!$('examProgress'))return;$('examProgress').textContent=a.exam.questions.filter((q,i)=>this.answered(q,a.answers[i])).length+'/'+a.exam.questions.length+' câu đã trả lời';$('examNav').innerHTML=a.exam.questions.map((q,i)=>'<button class="btn btn-sm '+(this.answered(q,a.answers[i])?'btn-primary':'btn-secondary')+'" onclick="document.getElementById(\'question-'+i+'\').scrollIntoView({block:\'center\'})">'+(i+1)+(a.marked[i]?'★':'')+'</button>').join('')},
+ tick(){const a=App.state.attempt;if(!a)return;const t=Math.max(0,Math.ceil((a.deadline-Date.now())/1000));if($('examTimer'))$('examTimer').textContent=secFmt(t);if(t===0)this.submit(true)},
+ normal(v){return String(v??'').normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ')},
+ num(v){const s=String(v??'').trim().replace(',','.');if(!s)return NaN;if(/^[-+]?\d+(\.\d+)?\s*\/\s*[-+]?\d+(\.\d+)?$/.test(s)){const [a,b]=s.split('/').map(Number);return b!==0?a/b:NaN}return /^[-+]?(\d+(\.\d*)?|\.\d+)(e[-+]?\d+)?$/i.test(s)?Number(s):NaN},
+ grade(q,a,rule){let ratio=0;if(q.type==='mc')ratio=a===q.answer?1:0;else if(q.type==='tf'){const n=q.answer.filter((v,i)=>a?.[i]===v).length;ratio=rule.startsWith('THPT')?[0,.1,.25,.5,1][n]:rule.startsWith('Đúng hết')?Number(n===q.answer.length):n/q.answer.length}else if(typeof a==='string'&&a.trim()){ratio=q.answer.some(x=>this.normal(a)===this.normal(x)||(Number.isFinite(this.num(a))&&Number.isFinite(this.num(x))&&Math.abs(this.num(a)-this.num(x))<=q.tolerance+1e-12))?1:0}return {ratio,earned:ratio*q.points}},
+ answerText(q,a){if(q.type==='mc')return Number.isInteger(a)?String.fromCharCode(65+a)+'. '+q.options[a]:'Chưa trả lời';if(q.type==='tf')return q.options.map((_,i)=>String.fromCharCode(97+i)+': '+(a?.[i]===true?'Đúng':a?.[i]===false?'Sai':'Bỏ qua')).join(' · ');return Array.isArray(a)?a.join(' hoặc '):a||'Chưa trả lời'},
+ feedback(q,a,rule){const g=this.grade(q,a,rule);return '<div class="explain"><b class="'+(g.ratio===1?'answer-good':'answer-bad')+'">'+(g.ratio===1?'Chính xác':'Chưa hoàn toàn chính xác')+' — '+g.earned.toFixed(2)+'/'+q.points+' điểm</b><p>Đáp án: '+esc(this.answerText(q,q.answer))+'</p><p>'+esc(q.explanation)+'</p></div>'},
+ check(i){const a=App.state.attempt;a.checked[i]=true;App.save();$('feedback-'+i).innerHTML=this.feedback(a.exam.questions[i],a.answers[i],eRule(a.exam))},
+ submit(auto){const a=App.state.attempt;if(!a)return;if(!auto&&!confirm('Nộp bài ngay?'))return;const e=a.exam,results=e.questions.map((q,i)=>this.grade(q,a.answers[i],eRule(e))),raw=results.reduce((n,r)=>n+r.earned,0),total=e.questions.reduce((n,q)=>n+q.points,0),h={id:uid(),date:Date.now(),exam:e,answers:a.answers,results,score:raw/total*e.max,seconds:Math.min(e.minutes*60,Math.round((Date.now()-a.started)/1000))};App.state.history.push(h);App.state.attempt=null;App.save();App.navigate('quiz');this.review(h.id);if(auto)toast('Hết giờ — đã tự nộp bài')},
+ review(id){const h=App.state.history.find(x=>x.id===id);if(!h)return;modal('Kết quả: '+h.exam.title,'<div class="card"><div class="stat-value">'+h.score.toFixed(2)+' / '+h.exam.max+'</div><p>'+h.results.filter(r=>r.ratio===1).length+' câu đúng hoàn toàn / '+h.results.length+' câu • '+secFmt(h.seconds)+'</p></div>'+h.exam.questions.map((q,i)=>'<div class="question"><h3>Câu '+(i+1)+'</h3><p>'+esc(q.text)+'</p><p>Bạn trả lời: '+esc(this.answerText(q,h.answers[i]))+'</p>'+this.feedback(q,h.answers[i],eRule(h.exam))+'</div>').join(''))},
+ mistakes(){const rows=[],seen=new Set();for(const h of App.state.history.slice().reverse())h.exam.questions.forEach((q,i)=>{if(seen.has(q.id))return;seen.add(q.id);if(h.results[i].ratio<1)rows.push({q,h,i})});this.bad=rows.map(x=>x.q);$('mistakesArea').innerHTML='<div class="toolbar">'+btn('Luyện lại toàn bộ câu sai','Quiz.retryMistakes()',true)+'</div><div class="stack">'+(rows.map(({q,h,i})=>'<div class="entry"><h3>'+esc(q.text)+'</h3><p>Đã trả lời: '+esc(this.answerText(q,h.answers[i]))+'</p>'+this.feedback(q,h.answers[i],eRule(h.exam))+'</div>').join('')||empty('Chưa có lỗi sai được ghi nhận.'))+'</div>'},
+ retryMistakes(){if(!this.bad?.length)return toast('Chưa có câu sai');this.begin({id:uid(),title:'Ôn câu sai',minutes:Math.max(5,this.bad.length*2),max:10,tfRule:'Theo tỷ lệ mệnh đề',questions:clone(this.bad)},true)}
+};
+const eRule=e=>e.tfRule||'Theo tỷ lệ mệnh đề';
+const Planner={render(){$('plannerArea').innerHTML='<div class="toolbar">'+btn('+ Thêm kế hoạch','Planner.openModal()',true)+'</div><div class="stack">'+(App.state.tasks.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>'<div class="entry"><label class="label-inline"><input type="checkbox" '+(t.done?'checked':'')+' onchange="Planner.toggle(\''+t.id+'\',this.checked)"><b class="'+(t.done?'task-done':'')+'">'+esc(t.title)+'</b></label><p class="muted">'+esc(t.date)+' • '+esc(t.subject)+' • '+esc(t.kind)+'</p><div class="toolbar">'+btn('Sửa',"Planner.openModal('"+t.id+"')")+btn('Xóa',"removeItem('tasks','"+t.id+"')")+'</div></div>').join('')||empty('Lên lịch học, lịch ôn và ngày thi.'))+'</div>'},
+ openModal(id){const t=App.state.tasks.find(x=>x.id===id)||{};modal('Kế hoạch học',field('Nội dung','ttitle',t.title)+field('Ngày','tdate',t.date||dateKey(),'date')+select('Môn','tsub',subjectList(),t.subject)+select('Loại','tkind',['Học bài','Ôn tập','Làm đề','Ngày thi'],t.kind),btn('Lưu',"Planner.save('"+(id||'')+"')",true))},
+ save(id){if(!val('ttitle')||!val('tdate'))return toast('Nhập nội dung và ngày');const old=App.state.tasks.find(t=>t.id===id);App.state.tasks=App.state.tasks.filter(t=>t.id!==id).concat({id:id||uid(),title:val('ttitle'),date:val('tdate'),subject:val('tsub'),kind:val('tkind'),done:old?.done||false});App.save();closeModal();this.render()},
+ toggle(id,v){App.state.tasks.find(t=>t.id===id).done=v;App.save();this.render()}
+};
+const Pomodoro={mode:'countdown',duration:1500,elapsed:0,startAt:null,
+ restore(){const f=App.state.focus;this.mode=f?.mode||'countdown';this.duration=f?.duration||1500;this.elapsed=f?.elapsed||0;this.startAt=f?.startAt??null;this.render()},
+ persist(){App.state.focus={mode:this.mode,duration:this.duration,elapsed:this.elapsed,startAt:this.startAt};App.save()},
+ seconds(){return this.elapsed+(this.startAt?Math.max(0,Math.floor((Date.now()-this.startAt)/1000)):0)},
+ init(){this.restore();setInterval(()=>this.tick(),250)},
+ render(){if(!$('pomodoroDisplay'))return;const s=this.seconds();$('pomodoroDisplay').textContent=secFmt(this.mode==='countdown'?this.duration-s:s);$('pomodoroBtn').textContent=this.startAt?'⏸ Tạm dừng':'▶ Bắt đầu';$('pomodoroStatus').textContent=(this.mode==='countdown'?'Đếm ngược':'Bấm giờ')+' • '+(this.startAt?'Đang tập trung':'Sẵn sàng / tạm dừng');$('pomodoroCount').textContent=App.state.sessions.filter(x=>x.date===dateKey()).length},
+ toggle(){if(this.startAt){this.elapsed=this.seconds();this.startAt=null}else this.startAt=Date.now();this.persist();this.render()},
+ reset(){this.elapsed=0;this.startAt=null;this.persist();this.render()},
+ setMode(n){if(this.seconds()>0&&!confirm('Đặt lại phiên hiện tại?'))return;this.mode='countdown';this.duration=n*60;this.reset()},
+ custom(){const n=Number(val('customMinutes'));if(!Number.isInteger(n)||n<1||n>240)return toast('Chọn 1–240 phút');this.setMode(n)},
+ stopwatch(){if(this.seconds()>0&&!confirm('Đặt lại phiên hiện tại?'))return;this.mode='stopwatch';this.reset()},
+ tick(){if(this.mode==='countdown'&&this.seconds()>=this.duration)this.finish(true);this.render()},
+ finish(auto=false){const s=this.mode==='countdown'?Math.min(this.duration,this.seconds()):this.seconds();if(s<=0)return toast('Chưa có thời gian học');App.state.sessions.push({id:uid(),date:dateKey(),minutes:s/60});this.elapsed=0;this.startAt=null;this.persist();this.render();toast('Đã lưu '+secFmt(s)+' tập trung');if(auto)Music.beep();if(App.view==='dashboard'||App.view==='stats')App.refresh()}
+};
+const Music={ctx:null,source:null,gain:null,
+ load(){try{const u=new URL(val('youtubeUrl'));let video='',playlist='';if(u.hostname==='youtu.be')video=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com'].includes(u.hostname)){video=u.searchParams.get('v')||(/^\/(shorts|embed|live)\//.test(u.pathname)?u.pathname.split('/')[2]:'');playlist=u.searchParams.get('list')||''}else throw Error();if(video&&!/^[\w-]{11}$/.test(video))video='';if(playlist&&!/^[\w-]+$/.test(playlist))playlist='';if(!video&&!playlist)throw Error();const f=document.createElement('iframe');f.className='music-frame';f.title='Trình phát YouTube';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.src='https://www.youtube.com/embed/'+(video||'videoseries')+'?'+new URLSearchParams({...playlist&&{list:playlist},autoplay:'0'});$('youtubePlayer').replaceChildren(f);const link=document.createElement('a');link.href=video?'https://www.youtube.com/watch?v='+video:'https://www.youtube.com/playlist?list='+playlist;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Mở trên YouTube nếu video không nhúng được';$('youtubePlayer').append(link)}catch{toast('Liên kết YouTube không hợp lệ')}},
+ stop(){$('youtubePlayer').replaceChildren()},
+ async noise(){try{this.stopNoise();this.ctx??=new (window.AudioContext||window.webkitAudioContext)();await this.ctx.resume();const b=this.ctx.createBuffer(1,this.ctx.sampleRate*3,this.ctx.sampleRate),d=b.getChannelData(0),type=val('noiseType');let last=0,p=[0,0,0];for(let i=0;i<d.length;i++){let w=Math.random()*2-1;if(type==='brown'){last=(last+.02*w)/1.02;d[i]=last*3.5}else if(type==='pink'){p[0]=.997*p[0]+w*.03;p[1]=.985*p[1]+w*.08;p[2]=.9*p[2]+w*.15;d[i]=(p[0]+p[1]+p[2]+w*.15)*.6}else d[i]=w}this.source=this.ctx.createBufferSource();this.source.buffer=b;this.source.loop=true;this.gain=this.ctx.createGain();this.volume();this.source.connect(this.gain).connect(this.ctx.destination);this.source.start();toast('Đang phát âm thanh')}catch(e){toast('Không phát được âm thanh: '+e.message)}},
+ volume(){if(this.gain)this.gain.gain.value=Number($('noiseVolume').value)},
+ stopNoise(){if(this.source){try{this.source.stop();this.source.disconnect()}catch{}this.source=null}if(this.gain){this.gain.disconnect();this.gain=null}},
+ beep(){try{if(!this.ctx||this.ctx.state!=='running')return;const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.frequency.value=628;g.gain.value=.04;o.connect(g).connect(this.ctx.destination);o.start();o.stop(this.ctx.currentTime+.3)}catch{}}
+};
+function chart(id){const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dateKey(d);return {key:k,min:App.state.sessions.filter(s=>s.date===k).reduce((a,s)=>a+Number(s.minutes||0),0)}}),max=Math.max(1,...days.map(d=>d.min));$(id).innerHTML=days.map(d=>'<div class="bar-item"><span class="bar-label">'+d.min.toFixed(0)+'p</span><div class="bar-fill" style="height:'+Math.max(4,d.min/max*100)+'px"></div><span class="bar-label">'+d.key.slice(8)+'/'+d.key.slice(5,7)+'</span></div>').join('')}
+const Dashboard={render(){const s=App.state;$('statSubjects').textContent=s.subjects.length;$('statFlashcards').textContent=s.flashcards.length;$('statQuizzes').textContent=s.history.length;$('statFocus').textContent=(s.sessions.reduce((a,b)=>a+Number(b.minutes||0),0)/60).toFixed(1)+'h';$('dashboardSubjects').innerHTML=s.subjects.map(x=>'<div class="card"><h3>'+esc(x.name)+'</h3><p class="muted">'+esc(x.desc)+'</p></div>').join('')||'<div class="card"><p>Chưa có môn học.</p><div class="toolbar">'+btn('Thêm môn học',"App.navigate('subjects')",true)+'</div></div>';chart('weeklyChart')}},
+ Stats={render(){const s=App.state;chart('statsChart');const n=s.history.length,avg=n?s.history.reduce((a,h)=>a+h.score/h.exam.max*10,0)/n:0,qs=s.history.flatMap(h=>h.results);$('statsSummary').innerHTML='<p>Đề đã nộp: <b>'+n+'</b></p><p>Điểm trung bình quy về 10: <b>'+avg.toFixed(2)+'</b></p><p>Số câu đã làm: <b>'+qs.length+'</b></p><p>Đúng hoàn toàn: <b>'+ (qs.length?Math.round(qs.filter(r=>r.ratio===1).length/qs.length*100):0)+'%</b></p><p>Thời gian tập trung (phút): <b>'+s.sessions.reduce((a,b)=>a+Number(b.minutes||0),0).toFixed(1)+'</b></p><p>Việc hoàn thành: <b>'+s.tasks.filter(t=>t.done).length+'/'+s.tasks.length+'</b></p><div class="section-header"><h3>Kết quả theo đề</h3></div>'+s.history.slice(-10).reverse().map(h=>'<div class="note-item">'+esc(h.exam.title)+' • '+h.score.toFixed(2)+'/'+h.exam.max+'</div>').join('') }};
+const AI={init(){this.message('ai','Trợ lý ngoại tuyến: bản HTML này chưa kết nối mô hình AI. Nhập chủ đề, mình sẽ tạo prompt có cấu trúc JSON để bạn gửi cho AI, sau đó nhập kết quả vào ngân hàng câu hỏi. Không có câu trả lời AI giả lập.')},message(kind,t){const div=document.createElement('div');div.className='chat-msg '+kind;div.style.whiteSpace='pre-wrap';div.textContent=t;$('chatMessages').append(div);$('chatMessages').scrollTop=$('chatMessages').scrollHeight;return div},send(){const t=val('chatInput');if(!t)return;this.message('user',t);$('chatInput').value='';const prompt='Hãy tạo bộ đề cho chủ đề: '+t+'. Gồm trắc nghiệm, đúng/sai và trả lời ngắn, có lời giải chính xác từng bước. Chỉ xuất mảng JSON hợp lệ. Dùng đúng cấu trúc và kiểu dữ liệu sau, thay nội dung mẫu bằng câu hỏi theo chủ đề; mc answer là chỉ số từ 0, tf answer là mảng boolean, short answer là mảng chuỗi và tolerance là sai số tuyệt đối. Mỗi câu có điểm > 0. Kiểm tra đáp án trước khi trả lời.\n'+JSON.stringify(makeSamples(),null,2);const d=this.message('ai',prompt);const b=document.createElement('button');b.className='btn btn-secondary btn-sm';b.textContent='Sao chép prompt';b.onclick=async()=>{try{await navigator.clipboard.writeText(prompt);toast('Đã sao chép')}catch{toast('Hãy bôi đen và sao chép prompt thủ công')}};d.append(document.createElement('br'),b)}};
+App.init();
 
-/* ============ DASHBOARD ============ */
-const Dashboard = {
-  render(){
-    const s = App.state;
-    document.getElementById('statSubjects').textContent = s.subjects.length;
-    document.getElementById('statFlashcards').textContent = s.flashcards.length;
-    document.getElementById('statQuizzes').textContent = s.quizzes.length;
-    const totalMin = s.sessions.reduce((a,b) => a + (b.minutes||0), 0);
-    document.getElementById('statFocus').textContent = (totalMin/60).toFixed(1) + 'h';
-
-    // Subjects
-    const dashEl = document.getElementById('dashboardSubjects');
-    if(s.subjects.length === 0){
-      dashEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">📖</div><h3>Chưa có môn học</h3><p>Thêm môn học đầu tiên để bắt đầu</p></div>`;
-    } else {
-      dashEl.innerHTML = s.subjects.slice(0,6).map(sub => {
-        const cards =
+</script>
+</body>
+</html>
